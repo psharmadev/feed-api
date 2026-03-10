@@ -6,6 +6,7 @@ const auth = require('./middleware/auth');
 const Post = require('./model/Post');
 const Reply = require('./model/Reply');
 const Upvote = require('./model/Upvote');
+const postRateLimiter = require('./middleware/rateLimiter');
 
 const app = express();
 app.use(express.json());
@@ -22,7 +23,7 @@ app.post('/auth/mock', (req, res) => {
     res.json({ token: `mock-${userId}`});
 });
 
-app.post('/posts', auth, async (req, res) => {
+app.post('/posts', auth, postRateLimiter, async (req, res) => {
     try {
         const { text } = req.body;
         if(!text) {
